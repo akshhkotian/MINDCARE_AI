@@ -9,18 +9,6 @@ const Login = () => {
   const [role, setRole] = useState('patient');
   const [errMessage, setErrMessage] = useState('');
   const [loading, setLoading] = useState(false);
-  const [slowLoading, setSlowLoading] = useState(false);
-
-  useEffect(() => {
-    let timer;
-    if (loading) {
-      timer = setTimeout(() => setSlowLoading(true), 3500);
-    } else {
-      setSlowLoading(false);
-    }
-    return () => clearTimeout(timer);
-  }, [loading]);
-
   const [showPassword, setShowPassword] = useState(false);
 
   const { login } = useAuth();
@@ -131,16 +119,10 @@ const Login = () => {
                   {loading ? (
                     <span>
                       <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                      {slowLoading ? 'Connecting to Cloud Server...' : t('signingIn', 'Signing In...')}
+                      {t('loggingIn', 'Logging in...')}
                     </span>
                   ) : t('signIn', 'Sign In')}
                 </button>
-                {slowLoading && (
-                  <div className="text-secondary small mt-2 text-center">
-                    <i className="bi bi-cloud-arrow-up me-1 text-primary"></i> 
-                    Waking up cloud server from idle sleep... please hold on a few seconds.
-                  </div>
-                )}
               </form>
 
               <div className="mt-4 text-center fs-5">

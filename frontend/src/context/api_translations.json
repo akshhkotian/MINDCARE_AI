@@ -304,7 +304,8 @@
     "Your previous request was declined. You can enter a new Caregiver Code below.": "Your previous request was declined. You can enter a new Caregiver Code below.",
     "Ask your caregiver for their unique Caregiver ID Code.": "Ask your caregiver for their unique Caregiver ID Code.",
     "Connect": "Connect",
-    "linked": "Linked"
+    "linked": "Linked",
+    "loggingIn": "Logging in..."
   },
   "hi": {
     "daily": "दैनिक",
@@ -610,7 +611,8 @@
     "Ask your caregiver for their unique Caregiver ID Code.": "अपने देखभालकर्ता से उसका विशिष्ट देखभालकर्ता आईडी कोड मांगें।",
     "connect": "जोड़ना",
     "Connect": "जोड़ना",
-    "linked": "जुड़ा हुआ"
+    "linked": "जुड़ा हुआ",
+    "loggingIn": "लॉग इन हो रहा है..."
   },
   "kn": {
     "daily": "ಪ್ರತಿದಿನ",
@@ -916,7 +918,8 @@
     "Ask your caregiver for their unique Caregiver ID Code.": "ನಿಮ್ಮ ಆರೈಕೆದಾರರಿಗೆ ಅವರ ಅನನ್ಯ ಆರೈಕೆದಾರರ ID ಕೋಡ್ ಅನ್ನು ಕೇಳಿ.",
     "connect": "ಸಂಪರ್ಕಿಸಿ",
     "Connect": "ಸಂಪರ್ಕಿಸಿ",
-    "linked": "ಸಂಪರ್ಕಗೊಂಡಿದೆ"
+    "linked": "ಸಂಪರ್ಕಗೊಂಡಿದೆ",
+    "loggingIn": "ಲಾಗಿನ್ ಮಾಡಲಾಗುತ್ತಿದೆ..."
   },
   "ta": {
     "daily": "தினசரி",
@@ -1222,7 +1225,8 @@
     "Ask your caregiver for their unique Caregiver ID Code.": "உங்கள் பராமரிப்பாளரிடம் அவர்களின் தனிப்பட்ட பராமரிப்பாளர் அடையாளக் குறியீட்டைக் கேளுங்கள்.",
     "connect": "இணைக்கவும்",
     "Connect": "இணைக்கவும்",
-    "linked": "இணைக்கப்பட்டது"
+    "linked": "இணைக்கப்பட்டது",
+    "loggingIn": "உள்நுழைகிறது..."
   },
   "te": {
     "daily": "రోజువారీ",
@@ -1528,7 +1532,8 @@
     "Ask your caregiver for their unique Caregiver ID Code.": "మీ సంరక్షకుని వారి ప్రత్యేక సంరక్షకుని ID కోడ్ కోసం అడగండి.",
     "connect": "కనెక్ట్ చేయండి",
     "Connect": "కనెక్ట్ చేయండి",
-    "linked": "కనెక్ట్ చేయబడింది"
+    "linked": "కనెక్ట్ చేయబడింది",
+    "loggingIn": "లాగిన్ అవుతోంది..."
   },
   "bn": {
     "daily": "দৈনিক",
@@ -1834,7 +1839,8 @@
     "Ask your caregiver for their unique Caregiver ID Code.": "আপনার যত্নশীলকে তাদের অনন্য কেয়ারগিভার আইডি কোডের জন্য জিজ্ঞাসা করুন।",
     "connect": "সংযোগ করুন",
     "Connect": "সংযোগ করুন",
-    "linked": "সংযুক্ত"
+    "linked": "সংযুক্ত",
+    "loggingIn": "লগইন হচ্ছে..."
   },
   "mr": {
     "daily": "रोज",
@@ -2140,7 +2146,8 @@
     "Ask your caregiver for their unique Caregiver ID Code.": "तुमच्या काळजीवाहकाला त्यांच्या अद्वितीय केअरगिव्हर आयडी कोडसाठी विचारा.",
     "connect": "कनेक्ट करा",
     "Connect": "कनेक्ट करा",
-    "linked": "जोडले"
+    "linked": "जोडले",
+    "loggingIn": "लॉगिन होत आहे..."
   },
   "gu": {
     "daily": "દૈનિક",
@@ -2446,7 +2453,8 @@
     "Ask your caregiver for their unique Caregiver ID Code.": "તમારા સંભાળ રાખનારને તેમના અનન્ય કેરગીવર ID કોડ માટે પૂછો.",
     "connect": "કનેક્ટ કરો",
     "Connect": "કનેક્ટ કરો",
-    "linked": "જોડાયેલ"
+    "linked": "જોડાયેલ",
+    "loggingIn": "લૉગ ઇન કરી રહ્યાં છીએ..."
   },
   "ml": {
     "daily": "ദിവസേന",
@@ -2752,6 +2760,7 @@
     "Ask your caregiver for their unique Caregiver ID Code.": "നിങ്ങളുടെ പരിചാരകനോട് അവരുടെ തനതായ കെയർഗിവർ ഐഡി കോഡ് ചോദിക്കുക.",
     "connect": "ബന്ധിപ്പിക്കുക",
     "Connect": "ബന്ധിപ്പിക്കുക",
-    "linked": "ബന്ധിപ്പിച്ചിരിക്കുന്നു"
+    "linked": "ബന്ധിപ്പിച്ചിരിക്കുന്നു",
+    "loggingIn": "ലോഗിൻ ചെയ്യുന്നു..."
   }
 }

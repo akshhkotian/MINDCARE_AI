@@ -13,18 +13,7 @@ const Register = () => {
   const [errMessage, setErrMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [loading, setLoading] = useState(false);
-  const [slowLoading, setSlowLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-
-  useEffect(() => {
-    let timer;
-    if (loading) {
-      timer = setTimeout(() => setSlowLoading(true), 3500);
-    } else {
-      setSlowLoading(false);
-    }
-    return () => clearTimeout(timer);
-  }, [loading]);
 
   const { register, login } = useAuth();
   const { t } = useLanguage();
@@ -201,16 +190,10 @@ const Register = () => {
                   {loading ? (
                     <span>
                       <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                      {slowLoading ? 'Connecting to Cloud Server...' : t('creatingAccount', 'Creating Account...')}
+                      {t('creatingAccount', 'Creating Account...')}
                     </span>
                   ) : t('register', 'Register')}
                 </button>
-                {slowLoading && (
-                  <div className="text-secondary small mt-2 text-center">
-                    <i className="bi bi-cloud-arrow-up me-1 text-primary"></i> 
-                    Waking up cloud server from idle sleep... please hold on a few seconds.
-                  </div>
-                )}
               </form>
 
               <div className="mt-4 text-center fs-5">
