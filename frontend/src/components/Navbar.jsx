@@ -42,7 +42,10 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-bubble-wrapper sticky-top">
+    <nav 
+      className="navbar navbar-expand-lg navbar-bubble-wrapper sticky-top"
+      style={{ position: 'sticky', top: 0, zIndex: 1050 }}
+    >
       <div className="container-fluid px-2 px-sm-3 px-md-4">
         {/* Brand "MindCareAi" - Top Left */}
         <Link 
