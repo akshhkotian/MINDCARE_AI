@@ -153,6 +153,68 @@ def disconnect_caregiver():
         return jsonify({'error': f'Failed to disconnect caregiver: {str(e)}'}), 500
 
 
+@caregiver_requests_bp.route('/reconnect', methods=['POST'])
+def reconnect_caregiver():
+    """
+    POST /api/caregiver-requests/reconnect
+    Restores a previously disconnected patient-caregiver link (used by Undo).
+    Payload: { patient_id: int, caregiver_id: int }
+    """
+    data = request.get_json() or {}
+    patient_id = data.get('patient_id')
+    caregiver_id = data.get('caregiver_id')
+
+    if not patient_id or not caregiver_id:
+        return jsonify({'error': 'patient_id and caregiver_id are required.'}), 400
+
+    try:
+        patient = execute_query(
+            "SELECT id, name FROM users WHERE id = %s AND role = 'patient'",
+            (patient_id,),
+            fetchone=True
+        )
+        caregiver = execute_query(
+            "SELECT id, name FROM users WHERE id = %s AND role = 'caregiver'",
+            (caregiver_id,),
+            fetchone=True
+        )
+        if not patient or not caregiver:
+            return jsonify({'error': 'Valid patient and caregiver accounts are required.'}), 404
+
+        execute_query(
+            'UPDATE users SET caregiver_id = %s WHERE id = %s',
+            (caregiver_id, patient_id),
+            commit=True
+        )
+
+        now_str = str(datetime.now())
+        existing_req = execute_query(
+            'SELECT id FROM caregiver_requests WHERE patient_id = %s AND caregiver_id = %s ORDER BY requested_at DESC LIMIT 1',
+            (patient_id, caregiver_id),
+            fetchone=True
+        )
+        if existing_req:
+            execute_query(
+                "UPDATE caregiver_requests SET status = 'accepted', responded_at = %s WHERE id = %s",
+                (now_str, existing_req['id']),
+                commit=True
+            )
+        else:
+            execute_query(
+                "INSERT INTO caregiver_requests (patient_id, caregiver_id, status, requested_at, responded_at) VALUES (%s, %s, 'accepted', %s, %s)",
+                (patient_id, caregiver_id, now_str, now_str),
+                commit=True
+            )
+
+        return jsonify({
+            'message': f'{patient["name"]} reconnected successfully.',
+            'patient_id': patient_id,
+            'caregiver_id': caregiver_id
+        }), 200
+    except Exception as e:
+        return jsonify({'error': f'Failed to reconnect patient: {str(e)}'}), 500
+
+
 @caregiver_requests_bp.route('/<int:request_id>/respond', methods=['POST'])
 def respond_to_request(request_id):
     """

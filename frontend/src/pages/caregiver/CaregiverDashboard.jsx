@@ -4,6 +4,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useCaregiverPatient } from '../../context/CaregiverPatientContext';
 import { sessionsAPI, recommendationsAPI, caregiverRequestsAPI, assistanceAPI } from '../../services/api';
 import { Link } from 'react-router-dom';
+import ZoomableChartCard from '../../components/ZoomableChartCard';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -45,6 +46,9 @@ const CaregiverDashboard = () => {
   const [recommendations, setRecommendations] = useState([]);
   const [profile, setProfile] = useState(null);
   const [statusMessage, setStatusMessage] = useState('');
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
+  const [disconnectLoading, setDisconnectLoading] = useState(false);
+  const [lastDisconnectedPatient, setLastDisconnectedPatient] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -117,6 +121,50 @@ const CaregiverDashboard = () => {
     }
   };
 
+  const handleDisconnectPatient = async () => {
+    if (!selectedPatient) return;
+    setDisconnectLoading(true);
+    setStatusMessage('');
+    const targetPatient = {
+      id: selectedPatient.id,
+      name: selectedPatient.name,
+      age: selectedPatient.age,
+    };
+    try {
+      await caregiverRequestsAPI.disconnect(targetPatient.id);
+      setLastDisconnectedPatient(targetPatient);
+      setConfirmDisconnect(false);
+      setSessions([]);
+      setRecommendations([]);
+      setProfile(null);
+      await refreshPatients();
+      setStatusMessage(`Disconnected ${targetPatient.name}. You can undo this action below.`);
+    } catch (err) {
+      setStatusMessage(err?.response?.data?.error || 'Failed to disconnect patient.');
+    } finally {
+      setDisconnectLoading(false);
+    }
+  };
+
+  const handleUndoDisconnect = async () => {
+    if (!lastDisconnectedPatient || !user) return;
+    setDisconnectLoading(true);
+    setStatusMessage('');
+    const targetPatient = lastDisconnectedPatient;
+    try {
+      await caregiverRequestsAPI.reconnect(targetPatient.id, user.id);
+      setLastDisconnectedPatient(null);
+      await refreshPatients();
+      setSelectedPatientId(targetPatient.id);
+      setStatusMessage(`Reconnected ${targetPatient.name} successfully.`);
+      setTimeout(() => setStatusMessage(''), 5000);
+    } catch (err) {
+      setStatusMessage(err?.response?.data?.error || 'Failed to undo disconnect.');
+    } finally {
+      setDisconnectLoading(false);
+    }
+  };
+
   // Metrics summary calculation
   const totalSessions = sessions.length;
   const avgAccuracy = totalSessions > 0 ? Math.round(sessions.reduce((acc, s) => acc + s.accuracy, 0) / totalSessions) : 0;
@@ -127,29 +175,10 @@ const CaregiverDashboard = () => {
   const latestRec = recommendations.length > 0 ? recommendations[0] : null;
   const pendingRequests = requests.filter(r => r.status === 'pending');
 
-  // Chart Data Preparation & Horizontal Scroll Settings
+  // Chart Data Preparation
   const recentSessions = [...sessions].reverse();
   const numSessions = recentSessions.length;
   const chartLabels = recentSessions.map((s, idx) => `Session #${idx + 1}`);
-
-  // When sessions increase, maintain a minimum width per session slot so bars/points never become small/cramped
-  const sessionSlotWidth = 55;
-  const dynamicChartWidth = numSessions > 7 ? `${numSessions * sessionSlotWidth}px` : '100%';
-
-  const accuracyScrollRef = useRef(null);
-  const mistakesScrollRef = useRef(null);
-
-  // Auto-scroll to latest session (far right) when sessions increase beyond standard container width
-  useEffect(() => {
-    if (numSessions > 7) {
-      if (accuracyScrollRef.current) {
-        accuracyScrollRef.current.scrollLeft = accuracyScrollRef.current.scrollWidth;
-      }
-      if (mistakesScrollRef.current) {
-        mistakesScrollRef.current.scrollLeft = mistakesScrollRef.current.scrollWidth;
-      }
-    }
-  }, [numSessions]);
 
   const baseChartOptions = {
     responsive: true,
@@ -272,6 +301,36 @@ const CaregiverDashboard = () => {
         </div>
       )}
 
+      {/* Undo Disconnect Banner */}
+      {lastDisconnectedPatient && (
+        <div className="alert alert-warning border-2 rounded-4 p-3 mb-4 shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
+          <div className="fs-5">
+            <i className="bi bi-person-dash-fill me-2"></i>
+            <strong>{lastDisconnectedPatient.name}</strong> was disconnected from your patient list.
+          </div>
+          <div className="d-flex align-items-center gap-2">
+            <button
+              type="button"
+              className="btn btn-dark rounded-pill px-4 py-2 fw-semibold"
+              onClick={handleUndoDisconnect}
+              disabled={disconnectLoading}
+            >
+              <i className="bi bi-arrow-counterclockwise me-1"></i>
+              {disconnectLoading ? 'Restoring...' : 'Undo Disconnect'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline-secondary rounded-pill px-3 py-2"
+              onClick={() => setLastDisconnectedPatient(null)}
+              disabled={disconnectLoading}
+              aria-label="Dismiss undo notification"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* 1. Patient Connection Requests Section (Only displayed when there are pending requests) */}
       {pendingRequests.length > 0 && (
         <div className="card border-rose rounded-4 shadow-sm bg-white p-4 mb-4" style={{ borderLeft: '6px solid #4B3F3F' }}>
@@ -339,12 +398,15 @@ const CaregiverDashboard = () => {
 
       {/* 3. My Patients Selection Bar */}
       <div className="card border-0 shadow-sm rounded-4 mb-4 bg-white p-3">
-        <div className="d-flex align-items-center gap-3">
+        <div className="d-flex flex-wrap align-items-center gap-3">
           <label className="fw-bold fs-5 text-rose mb-0">Select Accepted Patient:</label>
           <select 
             className="form-select form-select-lg fs-5 rounded-3 border-rose flex-grow-1"
             value={selectedPatientId || ''}
-            onChange={(e) => setSelectedPatientId(parseInt(e.target.value, 10))}
+            onChange={(e) => {
+              setConfirmDisconnect(false);
+              setSelectedPatientId(parseInt(e.target.value, 10));
+            }}
             disabled={patients.length === 0}
           >
             {patients.length === 0 ? (
@@ -355,7 +417,43 @@ const CaregiverDashboard = () => {
               ))
             )}
           </select>
+          {selectedPatient && !confirmDisconnect && (
+            <button
+              type="button"
+              className="btn btn-outline-danger rounded-pill px-3 py-2 fw-semibold"
+              onClick={() => setConfirmDisconnect(true)}
+              disabled={disconnectLoading}
+            >
+              <i className="bi bi-person-x me-1"></i> Disconnect Patient
+            </button>
+          )}
         </div>
+
+        {selectedPatient && confirmDisconnect && (
+          <div className="mt-3 p-3 rounded-3 border border-danger bg-light d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span className="text-dark fw-semibold">
+              Disconnect <strong>{selectedPatient.name}</strong> from your caregiver dashboard? You can undo this right after.
+            </span>
+            <div className="d-flex gap-2">
+              <button
+                type="button"
+                className="btn btn-danger rounded-pill px-3 py-1 fw-semibold"
+                onClick={handleDisconnectPatient}
+                disabled={disconnectLoading}
+              >
+                {disconnectLoading ? 'Disconnecting...' : 'Confirm Disconnect'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline-secondary rounded-pill px-3 py-1"
+                onClick={() => setConfirmDisconnect(false)}
+                disabled={disconnectLoading}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {!selectedPatient ? (
@@ -518,52 +616,28 @@ const CaregiverDashboard = () => {
 
       {/* 7. Progress Visualizations Charts */}
       <div className="row g-4 mb-4">
-        <div className="col-md-6">
-          <div className="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
-            <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-              <h4 className="fw-bold mb-0 text-dark">Accuracy Trajectory Over Time</h4>
-              {numSessions > 7 && (
-                <span className="badge bg-rose-light text-rose border border-rose rounded-pill px-3 py-1 fs-6">
-                  <i className="bi bi-arrow-left-right me-1"></i> Scroll ({numSessions} sessions)
-                </span>
-              )}
-            </div>
-            <div 
-              ref={accuracyScrollRef}
-              className="chart-horizontal-scroll-wrapper"
-              tabIndex={0}
-              role="region"
-              aria-label="Accuracy Trajectory Chart Scroll Area"
-            >
-              <div style={{ width: dynamicChartWidth, minWidth: '100%', height: '320px', position: 'relative' }}>
-                <Line data={accuracyChartData} options={accuracyChartOptions} />
-              </div>
-            </div>
-          </div>
+        <div className="col-12 col-xl-6">
+          <ZoomableChartCard
+            title="Accuracy Trajectory Over Time"
+            ChartComponent={Line}
+            data={accuracyChartData}
+            options={accuracyChartOptions}
+            sessionsCount={numSessions}
+            isDark={isDark}
+            ariaLabel="Accuracy Trajectory Chart Scroll and Zoom Area"
+          />
         </div>
 
-        <div className="col-md-6">
-          <div className="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
-            <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-              <h4 className="fw-bold mb-0 text-dark">Mistakes Count Per Session</h4>
-              {numSessions > 7 && (
-                <span className="badge bg-rose-light text-rose border border-rose rounded-pill px-3 py-1 fs-6">
-                  <i className="bi bi-arrow-left-right me-1"></i> Scroll ({numSessions} sessions)
-                </span>
-              )}
-            </div>
-            <div 
-              ref={mistakesScrollRef}
-              className="chart-horizontal-scroll-wrapper"
-              tabIndex={0}
-              role="region"
-              aria-label="Mistakes Count Chart Scroll Area"
-            >
-              <div style={{ width: dynamicChartWidth, minWidth: '100%', height: '320px', position: 'relative' }}>
-                <Bar data={mistakesChartData} options={mistakesChartOptions} />
-              </div>
-            </div>
-          </div>
+        <div className="col-12 col-xl-6">
+          <ZoomableChartCard
+            title="Mistakes Count Per Session"
+            ChartComponent={Bar}
+            data={mistakesChartData}
+            options={mistakesChartOptions}
+            sessionsCount={numSessions}
+            isDark={isDark}
+            ariaLabel="Mistakes Count Chart Scroll and Zoom Area"
+          />
         </div>
       </div>
 

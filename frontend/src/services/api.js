@@ -171,7 +171,8 @@ export const caregiverRequestsAPI = {
   respond: (requestId, action) => api.post(`/caregiver-requests/${requestId}/respond`, { action }),
   getAcceptedPatients: (caregiverId) => api.get(`/caregiver-requests/caregiver/${caregiverId}/patients`),
   connect: (patientId, caregiverCode) => api.post('/caregiver-requests/connect', { patient_id: patientId, caregiver_code: caregiverCode }),
-  disconnect: (patientId) => api.post('/caregiver-requests/disconnect', { patient_id: patientId })
+  disconnect: (patientId) => api.post('/caregiver-requests/disconnect', { patient_id: patientId }),
+  reconnect: (patientId, caregiverId) => api.post('/caregiver-requests/reconnect', { patient_id: patientId, caregiver_id: caregiverId })
 };
 
 export const familiarPeopleAPI = {

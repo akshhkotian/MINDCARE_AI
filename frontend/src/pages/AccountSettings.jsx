@@ -88,7 +88,9 @@ const AccountSettings = () => {
 
     try {
       const res = await authAPI.updateProfile({
-        user_id: user.id,
+        id: user?.id,
+        user_id: user?.id,
+        email: user?.email,
         name: name.trim(),
         age: age ? parseInt(age, 10) : null
       });

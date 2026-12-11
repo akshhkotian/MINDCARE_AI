@@ -163,22 +163,35 @@ def login():
 def update_profile():
     """
     PUT /api/auth/update-profile
-    Payload: { id, name, age }
+    Payload: { id / user_id / email, name, age }
     """
     data = request.get_json() or {}
-    user_id = data.get('id')
+    user_id = data.get('id') or data.get('user_id')
+    email = (data.get('email') or '').strip().lower()
     name = (data.get('name') or '').strip()
     age = data.get('age')
 
+    if not user_id and email:
+        existing = execute_query('SELECT id FROM users WHERE email = %s', (email,), fetchone=True)
+        if existing:
+            user_id = existing['id']
+
     if not user_id:
-        return jsonify({'error': 'User ID is required.'}), 400
+        return jsonify({'error': 'Unable to identify account. Please sign in again.'}), 400
 
     try:
-        execute_query(
-            'UPDATE users SET name = %s, age = %s WHERE id = %s',
-            (name, age, user_id),
-            commit=True
-        )
+        if name:
+            execute_query(
+                'UPDATE users SET name = %s, age = %s WHERE id = %s',
+                (name, age, user_id),
+                commit=True
+            )
+        else:
+            execute_query(
+                'UPDATE users SET age = %s WHERE id = %s',
+                (age, user_id),
+                commit=True
+            )
         updated_user = execute_query(
             'SELECT id, name, email, role, age, caregiver_id, caregiver_code FROM users WHERE id = %s',
             (user_id,), fetchone=True
